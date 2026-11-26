@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Credit Card Eligibility &amp; Details</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Hide scrollbar on horizontal tab strip while keeping smooth scroll */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- Top Navigation & Card Switcher Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 pt-3.5 pb-2">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 truncate">
+            Credit Card Details
+          </h1>
+          <p class="text-xs text-slate-500">
+            Eligibility criteria, goals &amp; required documents
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="overview-btn"
+            type="button"
+            onclick="toggleOverviewMode()"
+            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition cursor-pointer"
+          >
+            All 6 Cards
+          </button>
+          <button
+            type="button"
+            onclick="openCustomizeModal()"
+            class="px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition cursor-pointer"
+          >
+            Customize / Edit
+          </button>
+        </div>
+      </div>
+
+      <!-- Top Card Switcher Tabs -->
+      <nav
+        id="card-tabs-container"
+        aria-label="Credit Cards"
+        class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1.5"
+      >
+        <!-- Tabs rendered dynamically via renderTabs() -->
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- All Cards Overview Grid (Hidden by default; toggled via "All 6 Cards") -->
+    <section id="overview-section" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">All Credit Cards Overview</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Tap any card to view full eligibility and document details.</p>
+        </div>
+      </div>
+      <div id="overview-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Cards rendered dynamically via renderOverviewGrid() -->
+      </div>
+    </section>
+
+    <!-- Single Card Details View -->
+    <article id="card-detail-section" class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <!-- Card Header Banner -->
+      <div id="card-banner" class="px-5 sm:px-7 py-5 sm:py-6 border-b border-slate-200 bg-gradient-to-r from-rose-50 via-white to-slate-50">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div
+              id="card-badge"
+              class="w-12 h-12 rounded-2xl bg-rose-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow-xs"
+            >
+              AXIS
+            </div>
+            <div>
+              <p id="card-bank-label" class="text-xs font-bold uppercase tracking-wider text-rose-700">
+                Axis
+              </p>
+              <h2 id="card-title" class="text-xl sm:text-2xl font-extrabold text-slate-900">
+                Axis Credit Card
+              </h2>
+            </div>
+          </div>
+
+          <!-- Goal Pill -->
+          <div class="inline-flex items-center gap-2 self-start sm:self-center px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm font-semibold">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span>Goal:</span>
+            <span id="card-goal-text" class="font-bold">Dispatch &amp; Transaction</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Eligibility & Documents Body -->
+      <div class="p-5 sm:p-7 space-y-7">
+
+        <!-- Eligibility Section -->
+        <section aria-labelledby="eligibility-heading" class="space-y-3.5">
+          <div class="flex items-center gap-2.5">
+            <span class="w-1 h-5 rounded-full bg-blue-600"></span>
+            <h3 id="eligibility-heading" class="text-base sm:text-lg font-bold text-slate-900">
+              Eligibility
+            </h3>
+          </div>
+          <div id="card-eligibility-list" class="space-y-2.5">
+            <!-- Populated dynamically via renderCardDetails() -->
+          </div>
+        </section>
+
+        <!-- Divider -->
+        <hr class="border-slate-200" />
+
+        <!-- Documents Required Section -->
+        <section aria-labelledby="documents-heading" class="space-y-3.5">
+          <div class="flex items-center gap-2.5">
+            <span class="w-1 h-5 rounded-full bg-amber-500"></span>
+            <h3 id="documents-heading" class="text-base sm:text-lg font-bold text-slate-900">
+              Documents Required
+            </h3>
+          </div>
+          <div id="card-documents-list" class="space-y-2.5">
+            <!-- Populated dynamically via renderCardDetails() -->
+          </div>
+        </section>
+
+        <!-- Divider -->
+        <hr class="border-slate-200" />
+
+        <!-- Google Form Application Section at the Bottom of Card Details -->
+        <section id="card-form-section" aria-labelledby="form-section-heading" class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-1 h-5 rounded-full bg-emerald-600"></span>
+              <div>
+                <h3 id="form-section-heading" class="text-base sm:text-lg font-bold text-slate-900">
+                  Application Form
+                </h3>
+                <p id="card-form-subtitle" class="text-xs text-slate-500">
+                  Fill out the Google Form below to apply.
+                </p>
+              </div>
+            </div>
+
+            <a
+              id="card-form-direct-link"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hidden items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition shrink-0"
+            >
+              <span>Open Form in New Tab</span>
+              <span aria-hidden="true">-&gt;</span>
+            </a>
+          </div>
+
+          <!-- Embedded Google Form Container -->
+          <div id="card-form-embed-wrapper" class="rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden">
+            <iframe
+              id="card-google-form-iframe"
+              title="Credit Card Google Form"
+              src=""
+              class="w-full h-[760px] sm:h-[860px] border-0 bg-white"
+              loading="lazy"
+            ></iframe>
+          </div>
+
+          <!-- Fallback / Empty State When No Form URL Is Configured -->
+          <div
+            id="card-form-empty-state"
+            class="hidden rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center space-y-3"
+          >
+            <p class="text-sm font-semibold text-slate-800">
+              No Google Form link added for this card yet.
+            </p>
+            <p class="text-xs text-slate-500 max-w-md mx-auto">
+              Tap Customize / Edit to paste a Google Form URL for this card.
+            </p>
+            <button
+              type="button"
+              onclick="openCustomizeModal()"
+              class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
+            >
+              Add Form URL
+            </button>
+          </div>
+        </section>
+
+      </div>
+    </article>
+
+  </main>
+
+  <!-- Clean Footer -->
+  <footer class="border-t border-slate-200 bg-white mt-auto">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Saved locally in your browser.</span>
+      <button
+        type="button"
+        onclick="openCustomizeModal()"
+        class="font-semibold text-blue-600 hover:text-blue-700 cursor-pointer"
+      >
+        Edit Cards &amp; Download HTML
+      </button>
+    </div>
+  </footer>
+
+  <!-- Customize / Edit Modal -->
+  <div
+    id="customize-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div class="bg-white w-full max-w-2xl rounded-2xl border border-slate-200 shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50">
+        <div>
+          <h2 id="modal-title" class="text-base sm:text-lg font-extrabold text-slate-900">
+            Customize Credit Cards
+          </h2>
+          <p class="text-xs text-slate-500">
+            Edit eligibility, goals, and required documents or download a standalone HTML file.
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="closeCustomizeModal()"
+          aria-label="Close modal"
+          class="w-9 h-9 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-sm flex items-center justify-center cursor-pointer"
+        >
+          X
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 overflow-y-auto space-y-5">
+
+        <!-- Card Selector & Add Card -->
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="edit-card-selector" class="text-xs sm:text-sm font-bold text-slate-800">
+              Select Card to Edit
+            </label>
+            <button
+              type="button"
+              onclick="addNewCard()"
+              class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer"
+            >
+              + Add Card
+            </button>
+          </div>
+          <select
+            id="edit-card-selector"
+            onchange="loadSelectedCardIntoForm()"
+            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+
+        <!-- Card Basic Fields -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="editor-name" class="block text-xs font-bold text-slate-700 mb-1">
+              Card Name
+            </label>
+            <input
+              id="editor-name"
+              type="text"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          <div>
+            <label for="editor-bank" class="block text-xs font-bold text-slate-700 mb-1">
+              Bank / Issuer Label
+            </label>
+            <input
+              id="editor-bank"
+              type="text"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          <div>
+            <label for="editor-goal" class="block text-xs font-bold text-slate-700 mb-1">
+              Goal
+            </label>
+            <input
+              id="editor-goal"
+              type="text"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          <div>
+            <label for="editor-theme" class="block text-xs font-bold text-slate-700 mb-1">
+              Accent Color
+            </label>
+            <select
+              id="editor-theme"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="rose">Rose (Axis)</option>
+              <option value="blue">Blue (HDFC / RuPay)</option>
+              <option value="orange">Orange (Bank of Baroda)</option>
+              <option value="amber">Amber (AU Small Finance)</option>
+              <option value="slate">Slate</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Eligibility Lines -->
+        <div>
+          <label for="editor-eligibility" class="block text-xs font-bold text-slate-700 mb-1">
+            Eligibility Criteria (One item per line)
+          </label>
+          <textarea
+            id="editor-eligibility"
+            rows="6"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          ></textarea>
+        </div>
+
+        <!-- Documents Required Lines -->
+        <div>
+          <label for="editor-documents" class="block text-xs font-bold text-slate-700 mb-1">
+            Documents Required (One item per line)
+          </label>
+          <textarea
+            id="editor-documents"
+            rows="4"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          ></textarea>
+        </div>
+
+        <!-- Google Form URL Field -->
+        <div>
+          <label for="editor-form-url" class="block text-xs font-bold text-slate-700 mb-1">
+            Google Form URL
+          </label>
+          <input
+            id="editor-form-url"
+            type="url"
+            placeholder="https://docs.google.com/forms/d/e/.../viewform"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          <p class="text-[11px] text-slate-500 mt-1">
+            Supports Google Forms viewform links and forms.gle links.
+          </p>
+        </div>
+
+        <!-- Standalone HTML Export Box -->
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-bold text-slate-900">Download Standalone HTML</p>
+            <p class="text-xs text-slate-500">
+              Saves a complete <span class="font-semibold text-slate-700">index.html</span> file with all current card updates.
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="downloadStandaloneHtml()"
+            class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition shrink-0 cursor-pointer"
+          >
+            Download index.html
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          onclick="resetToDefaultCards()"
+          class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer"
+        >
+          Reset Defaults
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="closeCustomizeModal()"
+            class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onclick="saveEditedCard()"
+            class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            Save Changes
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast-banner"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+  <script>
+    /**
+     * Exact credit card data sourced from the user's screenshots:
+     * 1. Axis Credit Card
+     * 2. HDFC IndianOil Credit Card
+     * 3. HDFC RuPay Credit Card
+     * 4. HDFC Credit Card
+     * 5. Bank Of Baroda Credit Card
+     * 6. AU Small Finance Credit Card
+     */
+    const INITIAL_CARDS = [
+      {
+        id: 'axis-credit-card',
+        bank: 'Axis',
+        shortBadge: 'AXIS',
+        name: 'Axis Credit Card',
+        goal: 'Dispatch & Transaction',
+        theme: 'rose',
+        formUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSfnj76NlGwPorNGDJkebIZhDGo-NgoT-JhMKMFK2GwUoZKCuA/viewform?usp=publish-editor',
+        eligibility: [
+          'Salaried and Self employed individuals who have good CIBIL score (min 720) from the eligible locations',
+          'Customer should have mobile number linked with Aadhar',
+          'Customer should have original Pan and Aadhar available for Video KYC or Biometric KYC which ever is applicable',
+          'Customer should have monthly income of more than Rs 18000/- for salaried and Rs 25000/- for self employed'
+        ],
+        documents: [
+          'KYC documents (PAN and Aadhar)',
+          'Income Documents in case the approval is on income basis"'
+        ]
+      },
+      {
+        id: 'hdfc-indianoil-credit-card',
+        bank: 'HDFC IndianOil',
+        shortBadge: 'HDFC',
+        name: 'HDFC IndianOil Credit Card',
+        goal: 'Dispatch & Transaction',
+        theme: 'blue',
+        formUrl: '',
+        eligibility: [
+          'Age: 21 to 60 years.',
+          'Have a valid PAN and Aadhaar.',
+          'Must be an Indian resident.',
+          'A good credit score is recommended (typically 750+).',
+          'Stable source of income (salaried or self-employed).'
+        ],
+        documents: [
+          'KYC',
+          'Salary Slips if applied through Salary.',
+          'Card statement if applied with existing card.'
+        ]
+      },
+      {
+        id: 'hdfc-rupay-credit-card',
+        bank: 'HDFC RuPay',
+        shortBadge: 'RUPAY',
+        name: 'HDFC RuPay Credit Card',
+        goal: 'Dispatch & Transaction',
+        theme: 'blue',
+        formUrl: '',
+        eligibility: [
+          'Customer should be minimum 23 years old and have good Cibil score of 720 and above',
+          'Customer should have mobile number linked with Aadhar',
+          'Defence, Police, Media, Politician, Security Guard, Driver, Group D Employees are not eligible',
+          'Customer should have monthly income of more than 20K',
+          'Customer should be from a eligible pin code'
+        ],
+        documents: [
+          'KYC',
+          'Salary Slips if applied through Salary',
+          'Card statement if applied with existing card'
+        ]
+      },
+      {
+        id: 'hdfc-credit-card',
+        bank: 'HDFC',
+        shortBadge: 'HDFC',
+        name: 'HDFC Credit Card',
+        goal: 'Dispatch & Transaction',
+        theme: 'blue',
+        formUrl: '',
+        eligibility: [
+          'Customer should be minimum 23 years old and have good Cibil score of 700 and above',
+          'Customer should have mobile number linked with Aadhar',
+          'Defence, Police, Media, Politician, Security Guard, Driver, Group D Employees are not eligible',
+          'Customer should have original Pan Card available for Video KYC purpose',
+          'Customer should have monthly income of more than 20K',
+          'Customer should be from a eligible pin code'
+        ],
+        documents: [
+          'Aadhar Card',
+          'PAN Card',
+          'Passport size photo/Selfie',
+          'Cancelled cheque/Bank statement'
+        ]
+      },
+      {
+        id: 'bank-of-baroda-credit-card',
+        bank: 'Bank Of Baroda',
+        shortBadge: 'BOB',
+        name: 'Bank Of Baroda Credit Card',
+        goal: 'Card Approval',
+        theme: 'orange',
+        formUrl: '',
+        eligibility: [
+          'Customer should be minimum 21 years old and have good cibil score of 700 and above',
+          'Monthly Income of Min. Rs 35000',
+          'Defence, Police, Media, Politician, Security Guard, Driver, Group D Employees are not eligible',
+          'Customer should have original Pan Card available for Video KYC purpose',
+          'Customer should have current address proof if not same as Aadhar'
+        ],
+        documents: [
+          'KYC',
+          'Salary Slips if applied through Salary',
+          'Card statement if applied with existing card'
+        ]
+      },
+      {
+        id: 'au-small-finance-credit-card',
+        bank: 'AU Small Finance',
+        shortBadge: 'AU',
+        name: 'AU Small Finance Credit Card',
+        goal: 'Dispatch & Activation',
+        theme: 'amber',
+        formUrl: 'https://forms.gle/7QuHxhfzaA7kwozX8',
+        eligibility: [
+          'Customer should be minimum 25 years old and have good cibil score of 700 and above.',
+          'Customer should have mobile number linked with Aadhar.',
+          'Defence, Police, Media, Politician, Security Guard, Driver, Group D Employees are not eligible.',
+          'Customer should have original Pan Card available for Video KYC purpose.',
+          'Customer should have monthly income of more than 40K.'
+        ],
+        documents: [
+          'KYC',
+          'Salary Slips if applied through Salary',
+          'Card statement if applied with existing card'
+        ]
+      }
+    ];
+
+    // Color palette definitions per theme key
+    const THEME_STYLES = {
+      rose: {
+        badge: 'bg-rose-600 text-white',
+        bankText: 'text-rose-700',
+        banner: 'from-rose-50 via-white to-slate-50',
+        activeTab: 'bg-rose-600 text-white border-rose-600 shadow-xs',
+        inactiveTab: 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100',
+        accentBar: 'border-l-rose-500'
+      },
+      blue: {
+        badge: 'bg-blue-600 text-white',
+        bankText: 'text-blue-700',
+        banner: 'from-blue-50 via-white to-slate-50',
+        activeTab: 'bg-blue-600 text-white border-blue-600 shadow-xs',
+        inactiveTab: 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100',
+        accentBar: 'border-l-blue-500'
+      },
+      orange: {
+        badge: 'bg-orange-600 text-white',
+        bankText: 'text-orange-700',
+        banner: 'from-orange-50 via-white to-slate-50',
+        activeTab: 'bg-orange-600 text-white border-orange-600 shadow-xs',
+        inactiveTab: 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100',
+        accentBar: 'border-l-orange-500'
+      },
+      amber: {
+        badge: 'bg-amber-600 text-white',
+        bankText: 'text-amber-800',
+        banner: 'from-amber-50 via-white to-slate-50',
+        activeTab: 'bg-amber-600 text-white border-amber-600 shadow-xs',
+        inactiveTab: 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100',
+        accentBar: 'border-l-amber-500'
+      },
+      slate: {
+        badge: 'bg-slate-800 text-white',
+        bankText: 'text-slate-700',
+        banner: 'from-slate-100 via-white to-slate-50',
+        activeTab: 'bg-slate-800 text-white border-slate-800 shadow-xs',
+        inactiveTab: 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100',
+        accentBar: 'border-l-slate-600'
+      }
+    };
+
+    const STORAGE_KEY = 'credit_card_details_portal_v2';
+    let cardsData = [];
+    let activeCardId = null;
+    let showOverview = false;
+    let toastTimer = null;
+
+    // Initialize application on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        loadCardsFromStorage();
+        activeCardId = cardsData[0].id;
+        renderTabs();
+        renderCardDetails(activeCardId);
+        renderOverviewGrid();
+      } catch (err) {
+        showToast('Failed to load card details.');
+      }
+    });
+
+    // Load saved cards from localStorage or fall back to INITIAL_CARDS
+    function loadCardsFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            cardsData = parsed;
+            return;
+          }
+        }
+      } catch (err) {
+        // Ignore storage errors and use defaults
+      }
+      cardsData = JSON.parse(JSON.stringify(INITIAL_CARDS));
+    }
+
+    // Save cards array to localStorage safely
+    function saveCardsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cardsData));
+      } catch (err) {
+        // Ignore storage quota or sandboxed iframe storage errors
+      }
+    }
+
+    // Build a concise 2-4 character badge label
+    function makeBadgeText(bankName, cardName) {
+      const source = (bankName || cardName || 'CARD').trim();
+      const firstWord = source.split(/\s+/)[0] || 'CARD';
+      return firstWord.slice(0, 6).toUpperCase();
+    }
+
+    // Get style object safely
+    function getTheme(themeKey) {
+      return THEME_STYLES[themeKey] || THEME_STYLES.blue;
+    }
+
+    // Validate and normalize Google Form URLs for iframe embedding and direct linking
+    function buildFormUrls(rawUrl) {
+      const trimmed = (rawUrl || '').trim();
+      if (!trimmed) {
+        return { directUrl: '', embedUrl: '' };
+      }
+
+      try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+          return { directUrl: '', embedUrl: '' };
+        }
+
+        const directUrl = parsed.toString();
+        let embedUrl = directUrl;
+
+        // Convert standard Google Forms /viewform URLs to include embedded=true cleanly
+        if (parsed.hostname.includes('docs.google.com') && parsed.pathname.includes('/forms/')) {
+          const embedParsed = new URL(directUrl);
+          embedParsed.searchParams.delete('usp');
+          embedParsed.searchParams.set('embedded', 'true');
+          embedUrl = embedParsed.toString();
+        }
+
+        return { directUrl, embedUrl };
+      } catch (err) {
+        return { directUrl: '', embedUrl: '' };
+      }
+    }
+
+    // Render top horizontal card switcher tabs
+    function renderTabs() {
+      const container = document.getElementById('card-tabs-container');
+      if (!container) return;
+      container.innerHTML = '';
+
+      cardsData.forEach(card => {
+        const isSelected = !showOverview && card.id === activeCardId;
+        const theme = getTheme(card.theme);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('aria-pressed', String(isSelected));
+        btn.className = `px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer shrink-0 ${
+          isSelected ? theme.activeTab : theme.inactiveTab
+        }`;
+        btn.textContent = card.name;
+        btn.addEventListener('click', () => {
+          showOverview = false;
+          selectCard(card.id);
+        });
+
+        container.appendChild(btn);
+      });
+    }
+
+    // Select a card and display its details
+    function selectCard(cardId) {
+      const found = cardsData.find(c => c.id === cardId) || cardsData[0];
+      if (!found) return;
+      activeCardId = found.id;
+      showOverview = false;
+      updateViewVisibility();
+      renderTabs();
+      renderCardDetails(found.id);
+    }
+
+    // Toggle between single-card view and all-6-cards overview grid
+    function toggleOverviewMode() {
+      showOverview = !showOverview;
+      updateViewVisibility();
+      renderTabs();
+      if (showOverview) {
+        renderOverviewGrid();
+      }
+    }
+
+    // Switch visibility between overview section and single card section
+    function updateViewVisibility() {
+      const overviewEl = document.getElementById('overview-section');
+      const detailEl = document.getElementById('card-detail-section');
+      const overviewBtn = document.getElementById('overview-btn');
+
+      if (showOverview) {
+        overviewEl.classList.remove('hidden');
+        detailEl.classList.add('hidden');
+        overviewBtn.textContent = 'Single Card View';
+        overviewBtn.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-blue-600 bg-blue-50 text-blue-700 transition cursor-pointer';
+      } else {
+        overviewEl.classList.add('hidden');
+        detailEl.classList.remove('hidden');
+        overviewBtn.textContent = 'All 6 Cards';
+        overviewBtn.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition cursor-pointer';
+      }
+    }
+
+    // Render full eligibility and documents for a single card
+    function renderCardDetails(cardId) {
+      const card = cardsData.find(c => c.id === cardId) || cardsData[0];
+      if (!card) return;
+
+      const theme = getTheme(card.theme);
+      const banner = document.getElementById('card-banner');
+      const badge = document.getElementById('card-badge');
+      const bankLabel = document.getElementById('card-bank-label');
+      const titleEl = document.getElementById('card-title');
+      const goalEl = document.getElementById('card-goal-text');
+      const eligContainer = document.getElementById('card-eligibility-list');
+      const docsContainer = document.getElementById('card-documents-list');
+
+      banner.className = `px-5 sm:px-7 py-5 sm:py-6 border-b border-slate-200 bg-gradient-to-r ${theme.banner}`;
+      badge.className = `w-12 h-12 rounded-2xl ${theme.badge} font-extrabold text-xs flex items-center justify-center shrink-0 shadow-xs`;
+      badge.textContent = card.shortBadge || makeBadgeText(card.bank, card.name);
+      bankLabel.className = `text-xs font-bold uppercase tracking-wider ${theme.bankText}`;
+      bankLabel.textContent = card.bank;
+      titleEl.textContent = card.name;
+      goalEl.textContent = card.goal;
+
+      // Render numbered eligibility items
+      eligContainer.innerHTML = '';
+      card.eligibility.forEach((point, idx) => {
+        const row = document.createElement('div');
+        row.className = `rounded-xl border border-slate-200 border-l-4 ${theme.accentBar} bg-slate-50/70 px-4 py-3 text-sm sm:text-base text-slate-800 leading-relaxed`;
+        row.textContent = `${idx + 1}. ${point}`;
+        eligContainer.appendChild(row);
+      });
+
+      // Render numbered required document items
+      docsContainer.innerHTML = '';
+      card.documents.forEach((doc, idx) => {
+        const row = document.createElement('div');
+        row.className = 'rounded-xl border border-slate-200 border-l-4 border-l-amber-400 bg-amber-50/40 px-4 py-3 text-sm sm:text-base text-slate-800 leading-relaxed';
+        row.textContent = `${idx + 1}. ${doc}`;
+        docsContainer.appendChild(row);
+      });
+
+      // Render bottom Google Form section for the selected card
+      renderCardFormSection(card);
+    }
+
+    // Render embedded Google Form and direct link button at the bottom of the card details
+    function renderCardFormSection(card) {
+      const iframe = document.getElementById('card-google-form-iframe');
+      const embedWrapper = document.getElementById('card-form-embed-wrapper');
+      const emptyState = document.getElementById('card-form-empty-state');
+      const directLink = document.getElementById('card-form-direct-link');
+      const subtitle = document.getElementById('card-form-subtitle');
+
+      const { directUrl, embedUrl } = buildFormUrls(card.formUrl);
+
+      if (!directUrl) {
+        iframe.src = 'about:blank';
+        embedWrapper.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        directLink.classList.add('hidden');
+        directLink.classList.remove('inline-flex');
+        directLink.removeAttribute('href');
+        subtitle.textContent = `No Google Form linked yet for ${card.name}.`;
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      embedWrapper.classList.remove('hidden');
+      directLink.href = directUrl;
+      directLink.classList.remove('hidden');
+      directLink.classList.add('inline-flex');
+      subtitle.textContent = `Complete the form below for ${card.name}, or open it directly in a new tab.`;
+
+      if (iframe.getAttribute('data-loaded-src') !== embedUrl) {
+        iframe.setAttribute('data-loaded-src', embedUrl);
+        iframe.src = embedUrl;
+      }
+    }
+
+    // Render summary cards in overview grid
+    function renderOverviewGrid() {
+      const grid = document.getElementById('overview-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      cardsData.forEach(card => {
+        const theme = getTheme(card.theme);
+        const itemCard = document.createElement('div');
+        itemCard.className = 'bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-col justify-between gap-4';
+
+        const topRow = document.createElement('div');
+        topRow.className = 'space-y-2';
+
+        const headerFlex = document.createElement('div');
+        headerFlex.className = 'flex items-center justify-between gap-2';
+
+        const badge = document.createElement('span');
+        badge.className = `px-2.5 py-1 rounded-lg text-xs font-bold ${theme.badge}`;
+        badge.textContent = card.bank;
+
+        const goalTag = document.createElement('span');
+        goalTag.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200';
+        goalTag.textContent = card.goal;
+
+        headerFlex.appendChild(badge);
+        headerFlex.appendChild(goalTag);
+
+        const heading = document.createElement('h3');
+        heading.className = 'text-base font-bold text-slate-900 pt-1';
+        heading.textContent = card.name;
+
+        const meta = document.createElement('p');
+        meta.className = 'text-xs text-slate-500';
+        meta.textContent = `${card.eligibility.length} Eligibility Points · ${card.documents.length} Documents`;
+
+        topRow.appendChild(headerFlex);
+        topRow.appendChild(heading);
+        topRow.appendChild(meta);
+
+        const viewBtn = document.createElement('button');
+        viewBtn.type = 'button';
+        viewBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition cursor-pointer';
+        viewBtn.textContent = 'View Eligibility & Documents';
+        viewBtn.addEventListener('click', () => {
+          selectCard(card.id);
+        });
+
+        itemCard.appendChild(topRow);
+        itemCard.appendChild(viewBtn);
+        grid.appendChild(itemCard);
+      });
+    }
+
+    // Open Customize modal and populate form fields
+    function openCustomizeModal() {
+      const selector = document.getElementById('edit-card-selector');
+      selector.innerHTML = '';
+
+      cardsData.forEach(card => {
+        const option = document.createElement('option');
+        option.value = card.id;
+        option.textContent = card.name;
+        selector.appendChild(option);
+      });
+
+      selector.value = activeCardId || cardsData[0].id;
+      loadSelectedCardIntoForm();
+
+      const modal = document.getElementById('customize-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    // Close Customize modal
+    function closeCustomizeModal() {
+      const modal = document.getElementById('customize-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Populate modal fields from the currently selected card in dropdown
+    function loadSelectedCardIntoForm() {
+      const selector = document.getElementById('edit-card-selector');
+      const card = cardsData.find(c => c.id === selector.value) || cardsData[0];
+      if (!card) return;
+
+      document.getElementById('editor-name').value = card.name;
+      document.getElementById('editor-bank').value = card.bank;
+      document.getElementById('editor-goal').value = card.goal;
+      document.getElementById('editor-theme').value = card.theme || 'blue';
+      document.getElementById('editor-eligibility').value = card.eligibility.join('\n');
+      document.getElementById('editor-documents').value = card.documents.join('\n');
+      document.getElementById('editor-form-url').value = card.formUrl || '';
+    }
+
+    // Save edits made to the selected card
+    function saveEditedCard() {
+      try {
+        const selector = document.getElementById('edit-card-selector');
+        const idx = cardsData.findIndex(c => c.id === selector.value);
+        if (idx === -1) return;
+
+        const nameVal = document.getElementById('editor-name').value.trim() || 'Credit Card';
+        const bankVal = document.getElementById('editor-bank').value.trim() || 'Bank';
+        const goalVal = document.getElementById('editor-goal').value.trim() || 'Card Approval';
+        const themeVal = document.getElementById('editor-theme').value || 'blue';
+        const rawFormUrl = document.getElementById('editor-form-url').value.trim();
+        const { directUrl } = buildFormUrls(rawFormUrl);
+
+        if (rawFormUrl && !directUrl) {
+          showToast('Please enter a valid http:// or https:// Google Form URL.');
+          return;
+        }
+
+        const eligLines = document
+          .getElementById('editor-eligibility')
+          .value
+          .split('\n')
+          .map(line => line.trim())
+          .filter(Boolean);
+
+        const docLines = document
+          .getElementById('editor-documents')
+          .value
+          .split('\n')
+          .map(line => line.trim())
+          .filter(Boolean);
+
+        cardsData[idx] = {
+          ...cardsData[idx],
+          name: nameVal,
+          bank: bankVal,
+          shortBadge: makeBadgeText(bankVal, nameVal),
+          goal: goalVal,
+          theme: themeVal,
+          formUrl: directUrl,
+          eligibility: eligLines.length > 0 ? eligLines : ['Eligibility details not specified.'],
+          documents: docLines.length > 0 ? docLines : ['Required documents not specified.']
+        };
+
+        saveCardsToStorage();
+        activeCardId = cardsData[idx].id;
+        showOverview = false;
+        updateViewVisibility();
+        renderTabs();
+        renderCardDetails(activeCardId);
+        renderOverviewGrid();
+        closeCustomizeModal();
+        showToast('Card details saved.');
+      } catch (err) {
+        showToast('Could not save changes.');
+      }
+    }
+
+    // Add a new credit card to the list and open it in the editor
+    function addNewCard() {
+      const uniqueSuffix = Date.now().toString(36);
+      const newCard = {
+        id: `custom-card-${uniqueSuffix}`,
+        bank: 'New Bank',
+        shortBadge: 'NEW',
+        name: 'New Credit Card',
+        goal: 'Card Approval',
+        theme: 'blue',
+        formUrl: '',
+        eligibility: [
+          'Customer should meet minimum age and CIBIL score criteria.',
+          'Valid PAN and Aadhaar required.'
+        ],
+        documents: [
+          'KYC documents (PAN and Aadhaar)',
+          'Income proof as applicable'
+        ]
+      };
+
+      cardsData.push(newCard);
+      saveCardsToStorage();
+      activeCardId = newCard.id;
+
+      const selector = document.getElementById('edit-card-selector');
+      const opt = document.createElement('option');
+      opt.value = newCard.id;
+      opt.textContent = newCard.name;
+      selector.appendChild(opt);
+      selector.value = newCard.id;
+
+      loadSelectedCardIntoForm();
+      renderTabs();
+      renderOverviewGrid();
+      showToast('New card added. Edit its details and click Save Changes.');
+    }
+
+    // Reset all cards back to the 6 screenshot cards
+    function resetToDefaultCards() {
+      cardsData = JSON.parse(JSON.stringify(INITIAL_CARDS));
+      saveCardsToStorage();
+      activeCardId = cardsData[0].id;
+      showOverview = false;
+      updateViewVisibility();
+      renderTabs();
+      renderCardDetails(activeCardId);
+      renderOverviewGrid();
+      closeCustomizeModal();
+      showToast('Restored default 6 credit cards.');
+    }
+
+    // Generate and download a valid standalone index.html file with current card data
+    function downloadStandaloneHtml() {
+      try {
+        // First capture any unsaved edits currently typed in the modal
+        const selector = document.getElementById('edit-card-selector');
+        const activeEditIdx = cardsData.findIndex(c => c.id === selector.value);
+        if (activeEditIdx !== -1) {
+          const nameVal = document.getElementById('editor-name').value.trim() || 'Credit Card';
+          const bankVal = document.getElementById('editor-bank').value.trim() || 'Bank';
+          const goalVal = document.getElementById('editor-goal').value.trim() || 'Card Approval';
+          const themeVal = document.getElementById('editor-theme').value || 'blue';
+          const rawFormUrl = document.getElementById('editor-form-url').value.trim();
+          const { directUrl } = buildFormUrls(rawFormUrl);
+          const eligLines = document.getElementById('editor-eligibility').value.split('\n').map(l => l.trim()).filter(Boolean);
+          const docLines = document.getElementById('editor-documents').value.split('\n').map(l => l.trim()).filter(Boolean);
+
+          cardsData[activeEditIdx] = {
+            ...cardsData[activeEditIdx],
+            name: nameVal,
+            bank: bankVal,
+            shortBadge: makeBadgeText(bankVal, nameVal),
+            goal: goalVal,
+            theme: themeVal,
+            formUrl: rawFormUrl ? (directUrl || cardsData[activeEditIdx].formUrl) : '',
+            eligibility: eligLines.length > 0 ? eligLines : cardsData[activeEditIdx].eligibility,
+            documents: docLines.length > 0 ? docLines : cardsData[activeEditIdx].documents
+          };
+          saveCardsToStorage();
+        }
+
+        // Clone DOM and ensure modal starts closed in exported file
+        const docClone = document.documentElement.cloneNode(true);
+        const clonedModal = docClone.querySelector('#customize-modal');
+        if (clonedModal) {
+          clonedModal.classList.add('hidden');
+          clonedModal.classList.remove('flex');
+        }
+        const clonedToast = docClone.querySelector('#toast-banner');
+        if (clonedToast) {
+          clonedToast.classList.add('hidden');
+        }
+
+        const serializedCards = JSON.stringify(cardsData, null, 2).replace(/<\//g, '<\\/');
+        const replacementBlock = `const INITIAL_CARDS = ${serializedCards};`;
+
+        let htmlString = '<!DOCTYPE html>\n' + docClone.outerHTML;
+        htmlString = htmlString.replace(/const INITIAL_CARDS = \[[\s\S]*?\n    \];/, replacementBlock);
+
+        const blob = new Blob([htmlString], { type: 'text/html;charset=utf-8' });
+        const blobUrl = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = blobUrl;
+        anchor.download = 'index.html';
+        document.body.appendChild(anchor);
+        anchor.click();
+        document.body.removeChild(anchor);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+
+        showToast('Downloaded index.html');
+      } catch (err) {
+        showToast('Could not generate HTML file.');
+      }
+    }
+
+    // Show temporary toast message without alert()
+    function showToast(message) {
+      const toast = document.getElementById('toast-banner');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+
+      if (toastTimer) {
+        clearTimeout(toastTimer);
+      }
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+  </script>
+</body>
+</html>
